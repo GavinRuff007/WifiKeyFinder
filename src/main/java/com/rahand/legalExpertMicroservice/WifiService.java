@@ -5,7 +5,6 @@ import java.util.List;
 
 public class WifiService {
 
-    // گرفتن لیست نام شبکه‌ها
     public static List<String> getWifiProfiles() throws Exception {
         List<String> profiles = new ArrayList<>();
 
@@ -33,13 +32,16 @@ public class WifiService {
                 break;
 
             case MAC:
-                String macRes = OsCommandExecutor.runCommand("networksetup -listpreferredwirelessnetworks en0");
+                String macRes = OsCommandExecutor.runCommand(
+                        "networksetup -listpreferredwirelessnetworks en0"
+                );
                 for (String line : macRes.split("\n")) {
-                    if (line.trim().startsWith("    ")) {
+                    if (line.startsWith("    ") || line.startsWith("\t")) {
                         profiles.add(line.trim());
                     }
                 }
                 break;
+
 
             default:
                 throw new RuntimeException("Unsupported OS");
@@ -48,7 +50,6 @@ public class WifiService {
         return profiles;
     }
 
-    // گرفتن پسورد بر اساس OS
     public static String getWifiPassword(String ssid) throws Exception {
         switch (OsCommandExecutor.detectOS()) {
             case WINDOWS:
@@ -67,9 +68,10 @@ public class WifiService {
                 return OsCommandExecutor.runCommand("sudo nmcli connection show \"" + ssid + "\"");
 
             case MAC:
-                return OsCommandExecutor.runCommand(
-                        "security find-generic-password -ga \"" + ssid + "\""
-                );
+                String cmd =
+                        "security find-generic-password -ga \"" + ssid + "\" 2>&1 | " +
+                                "grep \"password:\" | sed 's/.*: \\\"//' | sed 's/\\\"$//'";
+                return OsCommandExecutor.runCommand(cmd);
 
             default:
                 return "Unsupported OS";

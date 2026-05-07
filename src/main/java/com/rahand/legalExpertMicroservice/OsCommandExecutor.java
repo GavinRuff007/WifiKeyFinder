@@ -6,7 +6,6 @@ public class OsCommandExecutor {
         WINDOWS, LINUX, MAC, UNKNOWN
     }
 
-    // تشخیص سیستم‌عامل
     public static OS detectOS() {
         String os = System.getProperty("os.name").toLowerCase();
 
@@ -17,7 +16,6 @@ public class OsCommandExecutor {
         return OS.UNKNOWN;
     }
 
-    // اجرای دستور
     public static String runCommand(String command) throws Exception {
         ProcessBuilder builder;
 
